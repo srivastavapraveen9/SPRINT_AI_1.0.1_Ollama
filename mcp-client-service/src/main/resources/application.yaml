@@ -1,0 +1,39 @@
+server:
+  port: 8082
+
+spring:
+  datasource:
+    url: jdbc:h2:mem:testdb
+    driverClassName: org.h2.Driver
+    username: sa
+    password:
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+  application:
+    name: mcp-client-service
+  ai:
+    ollama:
+      base-url: http://localhost:11434
+      chat:
+        options:
+          model: qwen2.5:1.5b
+          temperature: 0.1
+
+    mcp:
+      client:
+        enabled: true
+        name: mcp-client-service
+        version: 1.0.0
+        type: SYNC
+        request-timeout: 120s
+        toolcallback:
+          enabled: true
+        sse:
+          connections:
+            banking-mcp:
+              url: http://localhost:8081
+              sse-endpoint: /mcp/sse
