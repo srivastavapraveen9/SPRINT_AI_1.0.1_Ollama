@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Streaming Chat</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+        }
+
+        input {
+            width: 70%;
+            padding: 12px;
+        }
+
+        button {
+            padding: 12px 20px;
+            cursor: pointer;
+        }
+
+        #response {
+            margin-top: 20px;
+            padding: 15px;
+            border: 1px solid #ccc;
+            min-height: 50px;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Spring AI Streaming Chat</h2>
+
+<input type="text" id="userQuery"
+       placeholder="Enter your question..." />
+
+<button onclick="sendQuery()">Send</button>
+
+<h3>AI Response</h3>
+
+<div id="response"></div>
+
+<script>
+    let eventSource;
+
+    function sendQuery() {
+
+        const query = document.getElementById("userQuery").value;
+        const responseElement = document.getElementById("response");
+
+        if (!query.trim()) {
+            alert("Please enter your query");
+            return;
+        }
+
+        if (eventSource) {
+            eventSource.close();
+        }
+
+        responseElement.textContent = "Thinking...";
+
+        const url = "/api/ai/ask?question=" + encodeURIComponent(query);
+
+        eventSource = new EventSource(url);
+
+        eventSource.onmessage = function(event) {
+            responseElement.textContent = event.data;
+        };
+
+        eventSource.onerror = function() {
+            eventSource.close();
+        };
+    }
+</script>
+
+</body>
+</html>

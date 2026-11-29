@@ -12,9 +12,9 @@ spring:
         name: mcp-service
         version: 1.0.0
         type: SYNC
-        protocol: SSE
-        sse-endpoint: /mcp/sse
-        sse-message-endpoint: /mcp/message
-        keep-alive-interval: 30s
+        protocol: STREAMABLE
+        streamable-http:
+          mcp-endpoint: /mcp
+          keep-alive-interval: 30s
         annotation-scanner:
           enabled: true

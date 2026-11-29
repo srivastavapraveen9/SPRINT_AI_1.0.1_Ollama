@@ -4,7 +4,9 @@ package com.sample;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.http.codec.ServerSentEvent;
 import org.springframework.stereotype.Service;
+import reactor.core.publisher.Flux;
 
 @Service
 @Slf4j
@@ -38,8 +40,9 @@ public class MCPService {
         this.chatClient = chatClient;
     }
 
-    public String askAI(String question) {
+    public Flux<ServerSentEvent<String>> askAI(String question) {
         log.info("Calling MCP tools");
+        StringBuilder response = new StringBuilder();
         return chatClient.prompt()
                 .system("""
             You are a banking assistant.
@@ -61,7 +64,14 @@ public class MCPService {
             7. Return one combined final response.
             """)
                 .user(question)
-                .call()
-                .content();
+                .stream()
+                .content()
+                .map(chunk -> {
+                    response.append(chunk);
+
+                    return ServerSentEvent.<String>builder()
+                            .data(response.toString())
+                            .build();
+                });
     }
 }
